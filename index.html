@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калкулатор за дозиране на антипиретици при деца</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        teal: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            200: '#99f6e4',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            800: '#115e59',
+                            900: '#134e4a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Персонализиран стил за плъзгача */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]:focus {
+            outline: none;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 10px;
+            cursor: pointer;
+            background: #e2e8f0;
+            border-radius: 9999px;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            height: 26px;
+            width: 26px;
+            border-radius: 50%;
+            background: #0d9488;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(13, 148, 136, 0.4);
+            cursor: pointer;
+            -webkit-appearance: none;
+            margin-top: -8px;
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+            background: #0f766e;
+        }
+        input[type=range]::-moz-range-track {
+            width: 100%;
+            height: 10px;
+            cursor: pointer;
+            background: #e2e8f0;
+            border-radius: 9999px;
+        }
+        input[type=range]::-moz-range-thumb {
+            height: 26px;
+            width: 26px;
+            border-radius: 50%;
+            background: #0d9488;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(13, 148, 136, 0.4);
+            cursor: pointer;
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        
+        /* Плавна анимация за течността и буталото в спринцовката */
+        .syringe-transition {
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-teal-50 via-slate-50 to-sky-50 min-h-screen text-slate-800 antialiased py-6 px-4 sm:py-10 sm:px-6">
+
+    <!-- Главен контейнер -->
+    <div class="max-w-4xl mx-auto">
+        
+        <!-- Хедър -->
+        <header class="text-center mb-8">
+            <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-teal-600 text-white shadow-lg shadow-teal-600/20 mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                </svg>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                Калкулатор за антипиретици
+            </h1>
+            <p class="mt-2 text-slate-600 text-sm sm:text-base max-w-xl mx-auto">
+                Бързо и точно изчисляване на дозата за сваляне на температура при деца според теглото им.
+            </p>
+        </header>
+
+        <!-- Основна карта -->
+        <main class="bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-100 overflow-hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12">
+                
+                <!-- Лява колона: Въвеждане на данни -->
+                <div class="lg:col-span-6 p-6 sm:p-8 border-b lg:border-b-0 lg:border-r border-slate-100 space-y-8">
+                    
+                    <!-- 1. Въвеждане на тегло -->
+                    <section>
+                        <div class="flex items-center justify-between mb-3">
+                            <label for="weightInput" class="text-sm font-bold text-slate-700 uppercase tracking-wider">
+                                1. Тегло на детето
+                            </label>
+                            <button id="resetBtn" type="button" class="text-xs font-medium text-teal-600 hover:text-teal-800 hover:underline flex items-center gap-1 transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                                </svg>
+                                Нулирай
+                            </button>
+                        </div>
+                        
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="relative flex-1 max-w-[140px]">
+                                <input 
+                                    type="text" 
+                                    inputmode="decimal"
+                                    id="weightInput" 
+                                    value="12" 
+                                    class="w-full text-center text-3xl font-extrabold text-teal-700 bg-teal-50/60 border-2 border-teal-200 rounded-2xl py-2.5 px-3 focus:outline-none focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 transition-all"
+                                    aria-label="Тегло в килограми"
+                                >
+                                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-teal-600 font-bold text-sm pointer-events-none">кг</span>
+                            </div>
+                            <div class="flex-1 text-xs text-slate-500 leading-relaxed">
+                                Въведете точното тегло (напр. 12.5) или използвайте плъзгача отдолу.
+                            </div>
+                        </div>
+
+                        <div class="px-1">
+                            <input 
+                                type="range" 
+                                id="weightSlider" 
+                                min="3" 
+                                max="50" 
+                                step="0.5" 
+                                value="12"
+                                aria-label="Плъзгач за тегло"
+                            >
+                            <div class="flex justify-between text-xs font-medium text-slate-400 mt-1.5 px-0.5">
+                                <span>3 кг</span>
+                                <span>15 кг</span>
+                                <span>30 кг</span>
+                                <span>50 кг</span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 2. Избор на активна съставка -->
+                    <section>
+                        <h2 class="text-sm font-bold text-slate-700 uppercase tracking-wider mb-3">
+                            2. Активна съставка
+                        </h2>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" role="tablist">
+                            <button 
+                                type="button" 
+                                id="tabParacetamol" 
+                                data-drug="paracetamol"
+                                role="tab"
+                                aria-selected="true"
+                                class="drug-tab p-3 rounded-2xl border-2 text-left transition-all flex flex-col gap-1 border-sky-500 bg-sky-50 text-sky-900 shadow-sm"
+                            >
+                                <span class="font-bold text-sm flex items-center justify-between gap-1">
+                                    Парацетамол
+                                    <span class="w-2.5 h-2.5 rounded-full bg-sky-500 shrink-0"></span>
+                                </span>
+                                <span class="text-[11px] text-sky-700/80 font-medium leading-tight">Панадол, Калпол</span>
+                            </button>
+
+                            <button 
+                                type="button" 
+                                id="tabIbuprofen" 
+                                data-drug="ibuprofen"
+                                role="tab"
+                                aria-selected="false"
+                                class="drug-tab p-3 rounded-2xl border-2 text-left transition-all flex flex-col gap-1 border-slate-200 bg-white text-slate-700 hover:border-teal-200 hover:bg-slate-50"
+                            >
+                                <span class="font-bold text-sm flex items-center justify-between gap-1">
+                                    Ибупрофен
+                                    <span class="w-2.5 h-2.5 rounded-full bg-slate-200 shrink-0"></span>
+                                </span>
+                                <span class="text-[11px] text-slate-500 font-medium leading-tight">Нурофен, Ибупром</span>
+                                <span class="text-[10px] text-teal-700 font-semibold leading-tight mt-0.5">От 3-месечна възраст</span>
+                            </button>
+
+                            <button 
+                                type="button" 
+                                id="tabMetamizole" 
+                                data-drug="metamizole"
+                                role="tab"
+                                aria-selected="false"
+                                class="drug-tab p-3 rounded-2xl border-2 text-left transition-all flex flex-col gap-1 border-slate-200 bg-white text-slate-700 hover:border-purple-200 hover:bg-slate-50"
+                            >
+                                <span class="font-bold text-sm flex items-center justify-between gap-1">
+                                    Хексалгин
+                                    <span class="w-2.5 h-2.5 rounded-full bg-slate-200 shrink-0"></span>
+                                </span>
+                                <span class="text-[11px] text-slate-500 font-medium leading-tight">Диалгин капки</span>
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- 3. Избор на концентрация -->
+                    <section>
+                        <h2 id="concentrationHeading" class="text-sm font-bold text-slate-700 uppercase tracking-wider mb-3">
+                            3. Концентрация на сиропа
+                        </h2>
+                        <div id="concentrationContainer" class="space-y-2.5">
+                            <!-- Динамично попълване чрез JavaScript -->
+                        </div>
+                    </section>
+
+                </div>
+
+                <!-- Дясна колона: Резултати и визуализация -->
+                <div class="lg:col-span-6 p-6 sm:p-8 bg-slate-50/70 flex flex-col justify-between">
+                    
+                    <div class="space-y-6">
+                        <!-- Предупреждение за тегло под 5 кг при Ибупрофен или специфично за Хексалгин -->
+                        <div id="weightWarning" class="hidden rounded-2xl bg-amber-50 border border-amber-200 p-4 flex items-start gap-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                            </svg>
+                            <p id="weightWarningText" class="text-xs sm:text-sm text-amber-800 font-medium leading-snug">
+                                <strong>Важно:</strong> Ибупрофен не се прилага при деца под 3 месеца или под 5 кг без изрична лекарска консултация!
+                            </p>
+                        </div>
+
+                        <!-- Главен дисплей с препоръчителна доза -->
+                        <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm text-center relative overflow-hidden">
+                            <div id="drugBadge" class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-teal-100 text-teal-800 mb-3">
+                                Еднократна доза (10 mg/kg)
+                            </div>
+                            
+                            <div class="flex items-baseline justify-center gap-2 my-1">
+                                <span id="doseMlDisplay" class="text-5xl sm:text-6xl font-extrabold text-teal-700 tracking-tight">6.0</span>
+                                <span id="doseUnitDisplay" class="text-2xl font-bold text-slate-400">ml</span>
+                            </div>
+                            
+                            <div id="doseSubDisplay" class="text-sm font-semibold text-slate-500 mt-1">
+                                отговаря на <span id="doseMgDisplay" class="text-slate-800">120 mg</span> активна съставка
+                            </div>
+
+                            <!-- Диапазон -->
+                            <div id="doseRangeWrapper" class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-center gap-2 text-xs sm:text-sm text-slate-600">
+                                <span id="doseRangeLabel">Допустим диапазон:</span>
+                                <span id="doseRangeDisplay" class="font-bold text-slate-800 bg-slate-100 px-2.5 py-0.5 rounded-lg">
+                                    3.0 – 6.0 ml (60–120 mg)
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Визуализация на дозираща спринцовка (SVG) -->
+                        <div id="syringeCard" class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                            <div class="flex items-center justify-between text-xs font-bold text-slate-500 mb-3">
+                                <span>Визуализация в спринцовка</span>
+                                <span id="syringeScaleLabel" class="text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md">Скала: 0 – 10 ml</span>
+                            </div>
+                            
+                            <div class="w-full overflow-hidden">
+                                <svg id="syringeSvg" viewBox="0 0 420 110" class="w-full h-auto" aria-label="Схема на дозираща спринцовка">
+                                    <!-- Бутало (дръжка) -->
+                                    <g id="syringePlunger" class="syringe-transition" transform="translate(0, 0)">
+                                        <rect x="20" y="39" width="210" height="22" rx="3" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/>
+                                        <rect x="12" y="25" width="12" height="50" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+                                        <!-- Черна гумена глава на буталото -->
+                                        <rect id="plungerRubber" x="220" y="29" width="14" height="42" rx="2" fill="#334155"/>
+                                    </g>
+                                    
+                                    <!-- Течност в цилиндъра -->
+                                    <rect id="syringeLiquid" class="syringe-transition" x="130" y="29" width="190" height="42" rx="2" fill="#14b8a6" fill-opacity="0.75"/>
+                                    
+                                    <!-- Цилиндър на спринцовката -->
+                                    <rect x="130" y="26" width="230" height="48" rx="6" fill="none" stroke="#475569" stroke-width="2.5"/>
+                                    <!-- Фланец (уши) -->
+                                    <rect x="122" y="12" width="10" height="76" rx="4" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+                                    <!-- Накрайник -->
+                                    <path d="M360 40 H382 L386 44 V56 L382 60 H360 Z" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
+                                    
+                                    <!-- Градуиране (генерира се динамично чрез JS) -->
+                                    <g id="syringeTicks"></g>
+                                </svg>
+                            </div>
+                            <p id="syringeNote" class="text-[11px] text-slate-400 text-center mt-2">
+                                Схемата е ориентировъчна. Винаги измервайте с оригиналната спринцовка в опаковката.
+                            </p>
+                        </div>
+
+                        <!-- Визуализация на капкомер (за Хексалгин / Диалгин) -->
+                        <div id="dropperCard" class="hidden bg-white rounded-2xl p-5 border border-purple-200/80 shadow-sm">
+                            <div class="flex items-center justify-between text-xs font-bold text-slate-500 mb-3">
+                                <span>Визуализация с капкомер</span>
+                                <span class="text-purple-700 bg-purple-50 px-2 py-0.5 rounded-md">1 капка = 1 кг тегло</span>
+                            </div>
+                            <div class="flex flex-col sm:flex-row items-center gap-4">
+                                <div class="w-20 h-24 shrink-0 flex items-center justify-center bg-purple-50 rounded-2xl border border-purple-100">
+                                    <svg viewBox="0 0 64 80" class="w-14 h-16" aria-label="Икона на капкомер">
+                                        <!-- Гумен накрайник -->
+                                        <rect x="22" y="4" width="20" height="16" rx="8" fill="#6b21a8"/>
+                                        <rect x="18" y="16" width="28" height="6" rx="3" fill="#475569"/>
+                                        <!-- Стъклено тяло -->
+                                        <path d="M24 22 H40 L37 46 L34 52 H30 L27 46 Z" fill="#f3e8ff" stroke="#7e22ce" stroke-width="2.5" stroke-linejoin="round"/>
+                                        <!-- Течност -->
+                                        <path d="M26 34 H38 L36 45 L33 50 H31 L28 45 Z" fill="#a855f7" fill-opacity="0.8"/>
+                                        <!-- Падаща капка -->
+                                        <path d="M32 58 C32 58 24 66 24 71 A8 8 0 0 0 40 71 C40 66 32 58 32 58 Z" fill="#9333ea"/>
+                                        <circle cx="29" cy="69" r="2" fill="#ffffff" fill-opacity="0.6"/>
+                                    </svg>
+                                </div>
+                                <div class="flex-1 text-center sm:text-left">
+                                    <div class="text-sm font-bold text-slate-800 mb-1">
+                                        Накапете точно <span id="dropperCountLabel" class="text-purple-700">12 капки</span> в лъжичка с вода
+                                    </div>
+                                    <p class="text-xs text-slate-500 leading-relaxed">
+                                        Приемът е с достатъчно вода, след хранене при възможност. Използвайте само при висока температура, неповлияваща се от други антипиретици, и след консултация с лекар.
+                                    </p>
+                                </div>
+                            </div>
+                            <div id="dropsVisualGrid" class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap justify-center gap-1.5" aria-hidden="true">
+                                <!-- Динамично генерирани капки -->
+                            </div>
+                        </div>
+
+                        <!-- Карти с допълнителна информация -->
+                        <div class="grid grid-cols-3 gap-3">
+                            <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 text-center">
+                                <span class="block text-[11px] font-bold text-slate-400 uppercase tracking-wide mb-1">Интервал</span>
+                                <span id="intervalDisplay" class="text-sm sm:text-base font-extrabold text-slate-800">6–8 часа</span>
+                            </div>
+                            <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 text-center">
+                                <span class="block text-[11px] font-bold text-slate-400 uppercase tracking-wide mb-1">Макс. приеми</span>
+                                <span id="maxDosesDisplay" class="text-sm sm:text-base font-extrabold text-slate-800">3–4 / 24 ч</span>
+                            </div>
+                            <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 text-center">
+                                <span id="maxDailyLabel" class="block text-[11px] font-bold text-slate-400 uppercase tracking-wide mb-1">Дневен макс.</span>
+                                <span id="maxDailyDisplay" class="text-sm sm:text-base font-extrabold text-slate-800">480 mg</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+
+        <!-- Информационно каре (Disclaimer) -->
+        <footer class="mt-6 bg-white/80 backdrop-blur rounded-2xl border border-slate-200/80 p-4 sm:p-5 flex items-start gap-3.5 shadow-sm">
+            <div class="w-8 h-8 rounded-full bg-sky-100 text-sky-700 flex items-center justify-center shrink-0 mt-0.5">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            </div>
+            <div class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                <strong class="text-slate-800">Важна информация:</strong> Този калкулатор има изцяло информативен характер и не замества прегледа и препоръката на педиатър. Винаги проверявайте внимателно концентрацията (mg/ml) на опаковката преди да дадете лекарството на детето. При висока температура, която не се повлиява, или при влошаване на състоянието, потърсете медицинска помощ.
+            </div>
+        </footer>
+
+    </div>
+
+    <script>
+        // Конфигурация на лекарствата и техните концентрации
+        const DRUGS = {
+            ibuprofen: {
+                name: 'Ибупрофен',
+                minMgPerKg: 5,
+                stdMgPerKg: 10,
+                interval: '6–8 часа',
+                maxDoses: '3–4 / 24 ч',
+                maxDailyMgPerKg: 40, // 30-40 mg/kg/24h
+                absoluteMaxDailyMg: 1200,
+                color: '#0d9488', // teal-600
+                concentrations: [
+                    { id: 'ibu_100', label: '100 mg / 5 ml (20 mg/ml)', sub: 'Стандартна (напр. Нурофен 2%, Ибупром)', mgPerMl: 20 },
+                    { id: 'ibu_200', label: '200 mg / 5 ml (40 mg/ml)', sub: 'Форте (напр. Нурофен Форте 4%)', mgPerMl: 40 }
+                ]
+            },
+            paracetamol: {
+                name: 'Парацетамол',
+                minMgPerKg: 10,
+                stdMgPerKg: 15,
+                interval: '4–6 часа',
+                maxDoses: 'макс. 4 / 24 ч',
+                maxDailyMgPerKg: 60,
+                absoluteMaxDailyMg: 4000,
+                color: '#0284c7', // sky-600
+                concentrations: [
+                    { id: 'para_120', label: '120 mg / 5 ml (24 mg/ml)', sub: 'Сироп (напр. Панадол бейби)', mgPerMl: 24, type: 'syrup' },
+                    { id: 'para_supp_80', label: 'Свещички 80 mg (Фервекс / Ефералган)', sub: 'За бебета около 5 – 8 кг', mgPerUnit: 80, minKg: 5, maxKg: 8, type: 'suppository' },
+                    { id: 'para_supp_150', label: 'Свещички 150 mg (Фервекс / Ефералган)', sub: 'За деца около 8 – 12 кг', mgPerUnit: 150, minKg: 8, maxKg: 12, type: 'suppository' },
+                    { id: 'para_supp_300', label: 'Свещички 300 mg (Фервекс / Ефералган)', sub: 'За деца около 15 – 24 кг', mgPerUnit: 300, minKg: 15, maxKg: 24, type: 'suppository' }
+                ]
+            },
+            metamizole: {
+                name: 'Хексалгин / Диалгин',
+                isDrops: true,
+                dropsPerKg: 1,
+                mgPerDrop: 25, // 500 mg/ml ≈ 20 капки в 1 ml = 25 mg/капка
+                maxSingleDrops: 40,
+                interval: '6–8 часа',
+                maxDoses: 'макс. 4 / 24 ч',
+                color: '#9333ea', // purple-600
+                concentrations: [
+                    { id: 'meta_500', label: '500 mg / ml перорални капки', sub: 'Хексалгин, Диалгин (Метамизол натрий)', mgPerMl: 500 }
+                ]
+            }
+        };
+
+        // Текущо състояние
+        let state = {
+            weight: 12,
+            drug: 'paracetamol',
+            concentrationId: 'para_120'
+        };
+
+        // DOM елементи
+        const weightInput = document.getElementById('weightInput');
+        const weightSlider = document.getElementById('weightSlider');
+        const resetBtn = document.getElementById('resetBtn');
+        const drugTabs = document.querySelectorAll('.drug-tab');
+        const concentrationHeading = document.getElementById('concentrationHeading');
+        const concentrationContainer = document.getElementById('concentrationContainer');
+        
+        const weightWarning = document.getElementById('weightWarning');
+        const weightWarningText = document.getElementById('weightWarningText');
+        const drugBadge = document.getElementById('drugBadge');
+        const doseMlDisplay = document.getElementById('doseMlDisplay');
+        const doseUnitDisplay = document.getElementById('doseUnitDisplay');
+        const doseSubDisplay = document.getElementById('doseSubDisplay');
+        const doseMgDisplay = document.getElementById('doseMgDisplay');
+        const doseRangeLabel = document.getElementById('doseRangeLabel');
+        const doseRangeDisplay = document.getElementById('doseRangeDisplay');
+        const intervalDisplay = document.getElementById('intervalDisplay');
+        const maxDosesDisplay = document.getElementById('maxDosesDisplay');
+        const maxDailyLabel = document.getElementById('maxDailyLabel');
+        const maxDailyDisplay = document.getElementById('maxDailyDisplay');
+
+        const syringeCard = document.getElementById('syringeCard');
+        const syringeScaleLabel = document.getElementById('syringeScaleLabel');
+        const syringeLiquid = document.getElementById('syringeLiquid');
+        const syringePlunger = document.getElementById('syringePlunger');
+        const syringeTicks = document.getElementById('syringeTicks');
+        const syringeNote = document.getElementById('syringeNote');
+
+        const dropperCard = document.getElementById('dropperCard');
+        const dropperCountLabel = document.getElementById('dropperCountLabel');
+        const dropsVisualGrid = document.getElementById('dropsVisualGrid');
+
+        // Инициализация
+        function init() {
+            renderConcentrations();
+            updateUI();
+
+            // Плъзгач за тегло
+            weightSlider.addEventListener('input', (e) => {
+                state.weight = parseFloat(e.target.value);
+                weightInput.value = state.weight;
+                updateUI();
+            });
+
+            // Текстово поле за тегло (поддържа и запетая, и точка)
+            weightInput.addEventListener('input', (e) => {
+                let val = e.target.value.replace(',', '.').replace(/[^0-9.]/g, '');
+                let num = parseFloat(val);
+                if (!isNaN(num)) {
+                    state.weight = Math.min(Math.max(num, 1), 100);
+                    if (state.weight >= 3 && state.weight <= 50) {
+                        weightSlider.value = state.weight;
+                    }
+                    updateUI();
+                }
+            });
+
+            weightInput.addEventListener('blur', () => {
+                if (isNaN(parseFloat(weightInput.value.replace(',', '.')))) {
+                    weightInput.value = state.weight;
+                } else {
+                    weightInput.value = state.weight;
+                }
+            });
+
+            // Табове за активна съставка
+            drugTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const selectedDrug = tab.dataset.drug;
+                    if (state.drug !== selectedDrug) {
+                        state.drug = selectedDrug;
+                        state.concentrationId = DRUGS[selectedDrug].concentrations[0].id;
+                        updateTabsStyle();
+                        renderConcentrations();
+                        updateUI();
+                    }
+                });
+            });
+
+            // Бутон за нулиране
+            resetBtn.addEventListener('click', () => {
+                state.weight = 12;
+                state.drug = 'paracetamol';
+                state.concentrationId = 'para_120';
+                weightInput.value = 12;
+                weightSlider.value = 12;
+                updateTabsStyle();
+                renderConcentrations();
+                updateUI();
+            });
+        }
+
+        // Обновяване на стила на табовете
+        function updateTabsStyle() {
+            drugTabs.forEach(tab => {
+                const isSelected = tab.dataset.drug === state.drug;
+                const dot = tab.querySelector('span.rounded-full');
+                
+                if (isSelected) {
+                    tab.setAttribute('aria-selected', 'true');
+                    let themeClasses = 'border-teal-500 bg-teal-50 text-teal-900';
+                    let dotColor = 'bg-teal-500';
+                    if (state.drug === 'paracetamol') {
+                        themeClasses = 'border-sky-500 bg-sky-50 text-sky-900';
+                        dotColor = 'bg-sky-500';
+                    } else if (state.drug === 'metamizole') {
+                        themeClasses = 'border-purple-500 bg-purple-50 text-purple-900';
+                        dotColor = 'bg-purple-500';
+                    }
+                    tab.className = `drug-tab p-3 rounded-2xl border-2 text-left transition-all flex flex-col gap-1 shadow-sm ${themeClasses}`;
+                    dot.className = `w-2.5 h-2.5 rounded-full shrink-0 ${dotColor}`;
+                } else {
+                    tab.setAttribute('aria-selected', 'false');
+                    tab.className = 'drug-tab p-3 rounded-2xl border-2 text-left transition-all flex flex-col gap-1 border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50';
+                    dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-200 shrink-0';
+                }
+            });
+        }
+
+        // Рендиране на концентрациите според избраното лекарство
+        function renderConcentrations() {
+            const drugData = DRUGS[state.drug];
+            const isIbu = state.drug === 'ibuprofen';
+            const isMeta = state.drug === 'metamizole';
+            const isPara = state.drug === 'paracetamol';
+            
+            concentrationHeading.textContent = isMeta ? '3. Форма и концентрация' : (isPara ? '3. Форма и концентрация' : '3. Концентрация на сиропа');
+
+            concentrationContainer.innerHTML = drugData.concentrations.map(conc => {
+                const isActive = conc.id === state.concentrationId;
+                const activeClasses = isMeta
+                    ? 'border-purple-500 bg-purple-50/60 ring-1 ring-purple-500'
+                    : (isIbu 
+                        ? 'border-teal-500 bg-teal-50/60 ring-1 ring-teal-500' 
+                        : 'border-sky-500 bg-sky-50/60 ring-1 ring-sky-500');
+                const radioColor = isMeta ? 'bg-purple-600' : (isIbu ? 'bg-teal-600' : 'bg-sky-600');
+                const radioBorder = isMeta ? 'border-purple-600' : (isIbu ? 'border-teal-600' : 'border-sky-600');
+                
+                return `
+                    <label class="flex items-center gap-3 p-3.5 rounded-2xl border-2 cursor-pointer transition-all ${
+                        isActive ? activeClasses : 'border-slate-200 bg-white hover:border-slate-300'
+                    }">
+                        <input 
+                            type="radio" 
+                            name="concentration" 
+                            value="${conc.id}" 
+                            class="sr-only" 
+                            ${isActive ? 'checked' : ''}
+                            onchange="selectConcentration('${conc.id}')"
+                        >
+                        <div class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                            isActive ? radioBorder : 'border-slate-300'
+                        }">
+                            ${isActive ? `<div class="w-2.5 h-2.5 rounded-full ${radioColor}"></div>` : ''}
+                        </div>
+                        <div class="flex flex-col">
+                            <span class="text-sm font-bold text-slate-800">${conc.label}</span>
+                            <span class="text-xs text-slate-500">${conc.sub}</span>
+                        </div>
+                    </label>
+                `;
+            }).join('');
+        }
+
+        // Избор на концентрация
+        window.selectConcentration = function(id) {
+            state.concentrationId = id;
+            renderConcentrations();
+            updateUI();
+        };
+
+        // Главна функция за изчисления и обновяване на интерфейса
+        function updateUI() {
+            const drugData = DRUGS[state.drug];
+            const conc = drugData.concentrations.find(c => c.id === state.concentrationId) || drugData.concentrations[0];
+            const isIbu = state.drug === 'ibuprofen';
+            const isMeta = state.drug === 'metamizole';
+
+            if (isMeta) {
+                // Логика за Хексалгин / Диалгин (1 капка на 1 кг)
+                const rawDrops = Math.round(state.weight * drugData.dropsPerKg);
+                const drops = Math.min(rawDrops, drugData.maxSingleDrops);
+                const approxMg = drops * drugData.mgPerDrop;
+                const maxDailyDrops = drops * 4;
+
+                // Предупреждение за безопасност при Хексалгин/Диалгин
+                weightWarning.classList.remove('hidden');
+                if (rawDrops > drugData.maxSingleDrops) {
+                    weightWarningText.innerHTML = `<strong>Максимална доза!</strong> За тегло над 40 кг еднократната доза не трябва да надвишава ${drugData.maxSingleDrops} капки (около 1000 mg). Винаги се консултирайте с лекар.`;
+                } else {
+                    weightWarningText.innerHTML = `<strong>Важно за Хексалгин / Диалгин:</strong> Използвайте при висока температура, неповлияваща се от други антипиретици, и след консултация с лекар (особено при бебета и малки деца).`;
+                }
+
+                syringeCard.classList.add('hidden');
+                dropperCard.classList.remove('hidden');
+
+                drugBadge.textContent = 'Еднократна доза (1 капка / кг)';
+                drugBadge.className = 'inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3 bg-purple-100 text-purple-800';
+                doseMlDisplay.className = 'text-5xl sm:text-6xl font-extrabold text-purple-700 tracking-tight';
+                doseMlDisplay.textContent = drops;
+                doseUnitDisplay.textContent = drops === 1 ? 'капка' : 'капки';
+                doseSubDisplay.innerHTML = `приблизително <span id="doseMgDisplay" class="text-slate-800">${approxMg} mg</span> метамизол натрий`;
+
+                doseRangeLabel.textContent = 'Правило за дозиране:';
+                doseRangeDisplay.textContent = `1 капка на 1 кг (макс. ${drugData.maxSingleDrops} капки)`;
+
+                dropperCountLabel.textContent = `${drops} ${drops === 1 ? 'капка' : 'капки'}`;
+                const displayDropsCount = Math.min(drops, 40);
+                dropsVisualGrid.innerHTML = Array.from({ length: displayDropsCount }, () =>
+                    `<span class="w-2.5 h-3.5 rounded-b-full rounded-t-sm bg-purple-500/80 inline-block"></span>`
+                ).join('');
+
+                intervalDisplay.textContent = drugData.interval;
+                maxDosesDisplay.textContent = drugData.maxDoses;
+                maxDailyLabel.textContent = 'Дневен макс.';
+                maxDailyDisplay.textContent = `${maxDailyDrops} капки`;
+                return;
+            }
+
+            // Логика за Ибупрофен и Парацетамол
+            if (conc.type === 'suppository') {
+                // Логика за свещички (супозитории) Фервекс / Ефералган
+                const targetMg = state.weight * drugData.stdMgPerKg;
+                const minMg = state.weight * drugData.minMgPerKg;
+                const rawMaxDailyMg = state.weight * drugData.maxDailyMgPerKg;
+                const maxDailyMg = Math.min(rawMaxDailyMg, drugData.absoluteMaxDailyMg);
+
+                syringeCard.classList.add('hidden');
+                dropperCard.classList.add('hidden');
+
+                if (state.weight < conc.minKg) {
+                    weightWarning.classList.remove('hidden');
+                    weightWarningText.innerHTML = `<strong>Внимание:</strong> Тази свещичка (${conc.mgPerUnit} mg) обикновено е твърде силна за ${state.weight} кг (препоръчителна доза: ${Math.round(minMg)}–${Math.round(targetMg)} mg).`;
+                } else if (state.weight > conc.maxKg) {
+                    weightWarning.classList.remove('hidden');
+                    weightWarningText.innerHTML = `<strong>Внимание:</strong> За ${state.weight} кг тази свещичка (${conc.mgPerUnit} mg) може да е недостатъчна (препоръчителна доза: ~${Math.round(targetMg)} mg). Проверете по-високата дозировка или сиропа.`;
+                } else {
+                    weightWarning.classList.add('hidden');
+                }
+
+                drugBadge.textContent = `Супозитория (${conc.mgPerUnit} mg парацетамол)`;
+                drugBadge.className = 'inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3 bg-sky-100 text-sky-800';
+                doseMlDisplay.className = 'text-5xl sm:text-6xl font-extrabold text-sky-700 tracking-tight';
+                doseMlDisplay.textContent = '1';
+                doseUnitDisplay.textContent = 'свещичка';
+                doseSubDisplay.innerHTML = `съдържа <span id="doseMgDisplay" class="text-slate-800">${conc.mgPerUnit} mg</span> парацетамол`;
+
+                doseRangeLabel.textContent = 'Препоръчително тегло:';
+                doseRangeDisplay.textContent = `${conc.minKg} – ${conc.maxKg} кг (цел: ~${Math.round(targetMg)} mg)`;
+
+                intervalDisplay.textContent = '6 часа';
+                maxDosesDisplay.textContent = drugData.maxDoses;
+                maxDailyLabel.textContent = 'Дневен макс.';
+                maxDailyDisplay.textContent = `${Math.round(maxDailyMg)} mg`;
+                return;
+            }
+
+            syringeCard.classList.remove('hidden');
+            dropperCard.classList.add('hidden');
+            doseUnitDisplay.textContent = 'ml';
+            doseRangeLabel.textContent = 'Допустим диапазон:';
+            maxDailyLabel.textContent = 'Дневен макс.';
+
+            // Изчисления за еднократна доза
+            const minMg = state.weight * drugData.minMgPerKg;
+            const stdMg = state.weight * drugData.stdMgPerKg;
+            const minMl = minMg / conc.mgPerMl;
+            const stdMl = stdMg / conc.mgPerMl;
+
+            // Максимална дневна доза
+            const rawMaxDailyMg = state.weight * drugData.maxDailyMgPerKg;
+            const maxDailyMg = Math.min(rawMaxDailyMg, drugData.absoluteMaxDailyMg);
+
+            // Предупреждение за тегло под 5 кг при Ибупрофен
+            if (isIbu && state.weight < 5) {
+                weightWarning.classList.remove('hidden');
+                weightWarningText.innerHTML = `<strong>Важно:</strong> Ибупрофен се използва от <strong>3-месечна възраст</strong> (и тегло над 5 кг). Не се прилага при по-малки бебета без изрична лекарска консултация!`;
+            } else if (isIbu) {
+                weightWarning.classList.remove('hidden');
+                weightWarningText.innerHTML = `<strong>Възраст:</strong> Ибупрофен се използва при деца от <strong>3-месечна възраст</strong> (и тегло над 5 кг).`;
+            } else {
+                weightWarning.classList.add('hidden');
+            }
+
+            // Обновяване на цветовете на акцентите
+            drugBadge.textContent = `Еднократна доза (${drugData.stdMgPerKg} mg/kg)`;
+            drugBadge.className = `inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3 ${
+                isIbu ? 'bg-teal-100 text-teal-800' : 'bg-sky-100 text-sky-800'
+            }`;
+            doseMlDisplay.className = `text-5xl sm:text-6xl font-extrabold tracking-tight ${
+                isIbu ? 'text-teal-700' : 'text-sky-700'
+            }`;
+
+            // Обновяване на стойностите
+            doseMlDisplay.textContent = stdMl.toFixed(1);
+            doseSubDisplay.innerHTML = `отговаря на <span id="doseMgDisplay" class="text-slate-800">${Math.round(stdMg)} mg</span> активна съставка`;
+            doseRangeDisplay.textContent = `${minMl.toFixed(1)} – ${stdMl.toFixed(1)} ml (${Math.round(minMg)}–${Math.round(stdMg)} mg)`;
+
+            intervalDisplay.textContent = drugData.interval;
+            maxDosesDisplay.textContent = drugData.maxDoses;
+            maxDailyDisplay.textContent = `${Math.round(maxDailyMg)} mg`;
+
+            // Обновяване на спринцовката
+            updateSyringe(stdMl, isIbu ? '#14b8a6' : '#0284c7');
+        }
+
+        // Обновяване на SVG спринцовката
+        function updateSyringe(ml, color) {
+            // Определяне на подходяща скала (5, 10, 15 или 20 ml)
+            let maxScale = 10;
+            if (ml <= 5) maxScale = 5;
+            else if (ml <= 10) maxScale = 10;
+            else if (ml <= 15) maxScale = 15;
+            else maxScale = 20;
+
+            const clampedMl = Math.min(ml, maxScale);
+            const ratio = clampedMl / maxScale;
+
+            // Координати на цилиндъра: x от 130 до 360 (ширина 230)
+            const barrelStartX = 130;
+            const barrelEndX = 360;
+            const usableWidth = 220; // Оставяме малък луфт отляво
+            const liquidWidth = ratio * usableWidth;
+            const liquidX = barrelEndX - liquidWidth;
+
+            // Позициониране на течността
+            syringeLiquid.setAttribute('x', liquidX);
+            syringeLiquid.setAttribute('width', liquidWidth);
+            syringeLiquid.setAttribute('fill', color);
+
+            // Позициониране на буталото (главата му е при x=220..234 в локалната група)
+            const plungerShift = liquidX - 234;
+            syringePlunger.setAttribute('transform', `translate(${plungerShift}, 0)`);
+
+            // Етикет на скалата
+            syringeScaleLabel.textContent = `Скала: 0 – ${maxScale} ml`;
+            if (ml > 20) {
+                syringeNote.textContent = `Дозата (${ml.toFixed(1)} ml) надвишава 20 ml. Измерете на два пъти с мерителна лъжичка или спринцовка.`;
+                syringeNote.className = 'text-[11px] text-amber-600 font-semibold text-center mt-2';
+            } else {
+                syringeNote.textContent = 'Схемата е ориентировъчна. Винаги измервайте с оригиналната спринцовка в опаковката.';
+                syringeNote.className = 'text-[11px] text-slate-400 text-center mt-2';
+            }
+
+            // Генериране на деленията на спринцовката
+            let ticksHtml = '';
+            const step = maxScale <= 5 ? 1 : (maxScale <= 10 ? 2 : 5);
+            for (let i = 0; i <= maxScale; i += step) {
+                const tickRatio = i / maxScale;
+                const x = barrelEndX - (tickRatio * usableWidth);
+                ticksHtml += `
+                    <line x1="${x}" y1="26" x2="${x}" y2="38" stroke="#334155" stroke-width="1.5"/>
+                    <text x="${x}" y="90" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">${i}</text>
+                `;
+            }
+            // Междинни малки деления
+            for (let i = 0; i <= maxScale; i += 1) {
+                if (i % step !== 0) {
+                    const tickRatio = i / maxScale;
+                    const x = barrelEndX - (tickRatio * usableWidth);
+                    ticksHtml += `<line x1="${x}" y1="26" x2="${x}" y2="32" stroke="#64748b" stroke-width="1"/>`;
+                }
+            }
+            syringeTicks.innerHTML = ticksHtml;
+        }
+
+        // Стартиране при зареждане
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
